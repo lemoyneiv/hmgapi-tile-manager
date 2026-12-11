@@ -110,24 +110,55 @@ cp "$SIGNED_ZIP" "$HMGAPI_ZIP"
 cp "out/dist/${MOD}-${VER}-nemesis-package.zip" "$NEM_PKG"
 cp "out/dist/${MOD}-${VER}-nemesis.zip" "$NEM_USB"
 
+UUID=$(java -cp "$HMGAPI_SDK/lib/hmgapi-engine.jar" hmgapi.engine.Signing uuid "${HMGAPI_KEY}.pub")
+
 # Replace bin/open.sh in NEMESIS package so NEMESIS Manager -> Launch opens Tile Manager directly,
-# and wrap the HMG-API USB stick zip (HMGAPI/updates/<id>-v<ver>.zip).
-python3 - "$MOD" "$VER" "$HMGAPI_ZIP" "$HMGAPI_USB" "$NEM_PKG" "$NEM_USB" <<'PY'
+# migrate prior 28ad71e0 author key / APK cert cleanly in scripts/postinstall.sh while preserving
+# hidden_keys + launcher tile backups, and wrap the HMG-API USB stick zip.
+python3 - "$MOD" "$VER" "$UUID" "$HMGAPI_ZIP" "$HMGAPI_USB" "$NEM_PKG" "$NEM_USB" <<'PY'
 import os, sys, zipfile
 
-mod, ver, hmg_zip, hmg_usb, nem_pkg, nem_usb = sys.argv[1:7]
+mod, ver, uuid, hmg_zip, hmg_usb, nem_pkg, nem_usb = sys.argv[1:8]
+OLD_UUID = "28ad71e0-07c0-8e61-8bf3-380cc71f9280"
 
-def swap_in_zip(path, member, new_bytes):
+def swap_in_zip(path, replacements):
     with zipfile.ZipFile(path, "r") as z:
         items = [(i, z.read(i)) for i in z.infolist()]
     with zipfile.ZipFile(path, "w") as z:
         for info, data in items:
-            z.writestr(info, new_bytes if info.filename == member else data)
+            z.writestr(info, replacements.get(info.filename, data))
 
+pkg_swaps = {}
 open_sh = os.path.join(mod, "open.sh")
 if os.path.isfile(open_sh):
-    swap_in_zip(nem_pkg, "bin/open.sh", open(open_sh, "rb").read())
-    swap_in_zip(nem_usb, f"packages/hmgapi.{mod}.zip", open(nem_pkg, "rb").read())
+    pkg_swaps["bin/open.sh"] = open(open_sh, "rb").read()
+
+if uuid != OLD_UUID:
+    with zipfile.ZipFile(nem_pkg, "r") as z:
+        post = z.read("scripts/postinstall.sh").decode("utf-8")
+    needle = 'if ! "$H" engine install "$PWD/mod/package.zip" $any --from-nemesis; then'
+    mig = (
+        f'if [ -f "${{ROOT:-}}/data/hmgapi/mods/$ID/META-HMGAPI/manifest.json" ] \\\n'
+        f'   && grep -q "{OLD_UUID}" "${{ROOT:-}}/data/hmgapi/mods/$ID/META-HMGAPI/manifest.json" 2>/dev/null; then\n'
+        f'    was_off=0; [ -f "${{ROOT:-}}/data/hmgapi/mods/$ID/.disabled" ] && was_off=1\n'
+        f'    say "migrating author key {OLD_UUID} -> {uuid} (preserving hidden tiles and backups)"\n'
+        f'    "$H" engine remove "$ID" --from-nemesis >/dev/null 2>&1\n'
+        f'    [ "$(getprop sys.boot_completed)" = 1 ] && pm uninstall dev.lemoyne.tiles >/dev/null 2>&1\n'
+        f'fi\n'
+    )
+    assert needle in post, "unexpected postinstall.sh template"
+    post = post.replace(needle, mig + needle, 1)
+    restore_off = 'if ! r=$("$H" engine apply 2>&1); then'
+    post = post.replace(
+        restore_off,
+        'if [ "${was_off:-0}" = 1 ]; then : > "${ROOT:-}/data/hmgapi/mods/$ID/.disabled"; fi\n' + restore_off,
+        1,
+    )
+    pkg_swaps["scripts/postinstall.sh"] = post.encode("utf-8")
+
+if pkg_swaps:
+    swap_in_zip(nem_pkg, pkg_swaps)
+    swap_in_zip(nem_usb, {f"packages/hmgapi.{mod}.zip": open(nem_pkg, "rb").read()})
 
 with zipfile.ZipFile(hmg_usb, "w", zipfile.ZIP_STORED) as z:
     zi = zipfile.ZipInfo(f"HMGAPI/updates/{mod}-v{ver}.zip", (2026, 1, 1, 0, 0, 0))
@@ -137,6 +168,5 @@ with zipfile.ZipFile(hmg_usb, "w", zipfile.ZIP_STORED) as z:
 PY
 
 (cd dist && sha256sum *.zip > SHA256SUMS)
-UUID=$(java -cp "$HMGAPI_SDK/lib/hmgapi-engine.jar" hmgapi.engine.Signing uuid "${HMGAPI_KEY}.pub")
 echo "== Built installable packages (author key UUID: $UUID) =="
 cat dist/SHA256SUMS
