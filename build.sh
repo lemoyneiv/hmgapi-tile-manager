@@ -18,7 +18,8 @@ VER=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"]
 
 # Locate Android SDK (Linux or macOS Homebrew commandlinetools)
 if [ -z "${ANDROID_HOME:-}" ]; then
-    if [ -d "$HOME/Android" ]; then ANDROID_HOME="$HOME/Android"
+    if [ -d /opt/android-sdk ]; then ANDROID_HOME=/opt/android-sdk
+    elif [ -d "$HOME/Android" ]; then ANDROID_HOME="$HOME/Android"
     elif [ -d /opt/homebrew/share/android-commandlinetools ]; then ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
     elif [ -d "$HOME/Library/Android/sdk" ]; then ANDROID_HOME="$HOME/Library/Android/sdk"
     fi
