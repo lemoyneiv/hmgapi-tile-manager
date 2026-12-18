@@ -44,7 +44,7 @@ Install **[HMG-API](https://github.com/Open-HMG/HMG-API/wiki/Installing-HMG-API)
 | **`hmgapi-tile-manager-v<version>-nemesis-package.zip`** | **NEMESIS Package Store** (`hmgapi.hmgapi-tile-manager`) or `nemesis install` *(do not unzip onto a flash drive)* |
 | **`hmgapi-tile-manager-v<version>-nemesis-usb.zip`** | Installing via **NEMESIS** from a FAT32 / exFAT USB flash drive |
 | **`hmgapi-tile-manager-v<version>-hmgapi-usb.zip`** | Installing via the **HMG-API** app (**Updates** tab) from a FAT32 / exFAT USB flash drive |
-| **`hmgapi-tile-manager-v<version>.zip`** | Signed HMG-API mod package on its own (`hmgapid engine install`) |
+| **`hmgapi-tile-manager-v<version>.hmgapi.zip`** | Signed HMG-API mod package on its own (`hmgapid engine install`) |
 
 ### Option 1 — NEMESIS Package Store
 Search for **Home Screen Tile Manager** (`hmgapi.hmgapi-tile-manager`) in the **NEMESIS Package Store** and tap **Install**. Tapping **Launch** in NEMESIS Manager opens **Tile Manager** directly.
