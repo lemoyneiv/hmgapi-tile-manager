@@ -80,5 +80,5 @@ Tried it on another Hyundai, Kia, or Genesis Gen5W vehicle? Open a [Car Compatib
 
 `build.sh` automatically downloads and SHA-256-verifies the official HMG-API Mod SDK pinned in [`hmgapi-sdk.json`](hmgapi-sdk.json), validates hook points against `Open-HMG/HMG-API`, compiles `hooks.jar` and `TileManager.apk`, runs `TileStoreTest`, `test.sh`, and `check-scripts.sh`, and signs all four distribution archives into `dist/`.
 
-- **Author Key UUID:** `28ad71e0-07c0-8e61-8bf3-380cc71f9280`
+- **Author Key UUID:** `5aa22839-7070-8177-9660-14941b7463c5` *(releases prior to `v1.0.8` used an earlier lost key `28ad71e0-07c0-8e61-8bf3-380cc71f9280`; if HMG-API reports a different author when upgrading, remove the mod, tap **Apply changes**, install the new version, and tap **Apply changes** — your settings and hidden-tile backups are kept)*
 - **License:** [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0`)

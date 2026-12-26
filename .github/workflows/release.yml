@@ -11,7 +11,7 @@ permissions:
 
 env:
   MOD: hmgapi-tile-manager
-  AUTHOR_KEY: 28ad71e0-07c0-8e61-8bf3-380cc71f9280
+  AUTHOR_KEY: 5aa22839-7070-8177-9660-14941b7463c5
   HMGAPI_REPO: Open-HMG/HMG-API
 
 jobs:
@@ -136,11 +136,17 @@ jobs:
           cat > "$notes" <<EOF
           **$name $VERSION** for Hyundai, Kia & Genesis Gen5W head units (signed with author key \`$AUTHOR_KEY\`).
 
+          ### Upgrading from v1.0.7 or Earlier (Author Key Rotation)
+          Releases prior to \`v1.0.8\` were signed with an earlier lost key (\`28ad71e0-07c0-8e61-8bf3-380cc71f9280\`). If HMG-API reports that the update is signed by a different author:
+          1. Remove **Home Screen Tile Manager** in the HMG-API app and tap **Apply changes**.
+          2. Install this version and tap **Apply changes**.
+          Your existing settings and hidden-tile backups are kept automatically.
+
           ### Downloads
           - \`${MOD}-v${VERSION}-nemesis-usb.zip\` — Install from **NEMESIS** with a FAT32/exFAT USB drive
           - \`${MOD}-v${VERSION}-hmgapi-usb.zip\` — Install from **HMG-API → Updates** with a FAT32/exFAT USB drive
           - \`${MOD}-v${VERSION}-nemesis-package.zip\` — **NEMESIS Package Store** archive (\`hmgapi.${MOD}\`) or \`nemesis install\`
-          - \`${MOD}-v${VERSION}.hmgapi.zip\` — Signed HMG-API mod archive on its own
+          - \`${MOD}-v${VERSION}.zip\` / \`${MOD}-v${VERSION}.hmgapi.zip\` — Signed HMG-API mod archive on its own (identical bytes; \`.zip\` is tracked by the HMG-API catalogue)
 
           ### SHA-256 Checksums
           \`\`\`text
@@ -153,7 +159,7 @@ jobs:
 
       - name: Print HMG-API Catalogue Command
         run: |
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/${MOD}-v${VERSION}.hmgapi.zip"
-          cmd="tools/catalog.py add ${MOD}-v${VERSION}.hmgapi.zip --download $url --repo https://github.com/$GITHUB_REPOSITORY"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/${MOD}-v${VERSION}.zip"
+          cmd="tools/catalog.py add ${MOD}-v${VERSION}.zip --download $url --repo https://github.com/$GITHUB_REPOSITORY"
           echo "$cmd"
           { echo "### HMG-API Catalogue"; echo; echo '```sh'; echo "$cmd"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

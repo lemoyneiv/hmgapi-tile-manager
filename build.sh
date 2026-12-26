@@ -102,11 +102,13 @@ sh "$HMGAPI_SDK/bin/mknemesismod.sh" "$SIGNED_ZIP"
 
 mkdir -p dist
 HMGAPI_ZIP="dist/${MOD}-v${VER}.hmgapi.zip"
+CATALOG_ZIP="dist/${MOD}-v${VER}.zip"
 HMGAPI_USB="dist/${MOD}-v${VER}-hmgapi-usb.zip"
 NEM_PKG="dist/${MOD}-v${VER}-nemesis-package.zip"
 NEM_USB="dist/${MOD}-v${VER}-nemesis-usb.zip"
 
 cp "$SIGNED_ZIP" "$HMGAPI_ZIP"
+cp "$SIGNED_ZIP" "$CATALOG_ZIP"
 cp "out/dist/${MOD}-${VER}-nemesis-package.zip" "$NEM_PKG"
 cp "out/dist/${MOD}-${VER}-nemesis.zip" "$NEM_USB"
 
